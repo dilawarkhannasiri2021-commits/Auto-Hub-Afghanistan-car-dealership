@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% trans "Confirm" %}{% endblock %}
+{% block content %}<div class="page-header"><div class="page-title">{% trans "Confirm Delete" %}</div></div>
+<div class="card" style="max-width:440px;"><div class="card-body">
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill"></i> {% trans "This action will move the record to the recycle bin." %}</div>
+<form method="post" class="flex gap-2 mt-3">{% csrf_token %}<button type="submit" class="btn btn-danger">{% trans "Move to Bin" %}</button><a href="../" class="btn btn-outline">{% trans "Cancel" %}</a></form>
+</div></div>{% endblock %}

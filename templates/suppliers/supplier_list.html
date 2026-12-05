@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Suppliers" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% trans "Suppliers" %}</div>
+<div class="page-actions"><a href="{% url 'suppliers:recycle_bin' %}" class="btn btn-outline btn-sm"><i class="bi bi-trash3"></i></a>{% if perms.suppliers.add_supplier %}<a href="{% url 'suppliers:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Add Supplier" %}</a>{% endif %}</div></div>
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+<form method="get" class="flex gap-2">{{ search_form.q }}<button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button></form></div></div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Company" %}</th><th>{% trans "Contact" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Country" %}</th><th>{% trans "Outstanding" %}</th><th></th></tr></thead>
+<tbody>{% for s in suppliers %}<tr>
+<td class="fw-600"><a href="{% url 'suppliers:detail' s.pk %}">{{ s.company_name }}</a></td>
+<td>{{ s.contact_person|default:"—" }}</td><td class="mono">{{ s.phone|default:"—" }}</td><td>{{ s.country|default:"—" }}</td>
+<td class="currency {% if s.outstanding_balance > 0 %}text-danger{% endif %}">AFN {{ s.outstanding_balance|floatformat:0|intcomma }}</td>
+<td><div class="flex gap-1"><a href="{% url 'suppliers:detail' s.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-eye"></i></a>{% if perms.suppliers.change_supplier %}<a href="{% url 'suppliers:edit' s.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-pencil"></i></a>{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="6"><div class="empty-state"><div class="empty-icon"><i class="bi bi-building"></i></div><h4>{% trans "No suppliers" %}</h4></div></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% if object %}{% trans "Edit Employee" %}{% else %}{% trans "Add Employee" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% if object %}{% trans "Edit Employee" %}{% else %}{% trans "Add Employee" %}{% endif %}</div></div>
+<div class="card" style="max-width:700px;"><div class="card-body">
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+<div class="form-group"><label class="form-label">{% trans "Full Name" %} <span class="required">*</span></label>{{ form.full_name }}</div>
+<div class="form-group"><label class="form-label">{% trans "Father Name" %}</label>{{ form.father_name }}</div>
+<div class="form-group"><label class="form-label">{% trans "Phone" %} <span class="required">*</span></label>{{ form.phone }}</div>
+<div class="form-group"><label class="form-label">{% trans "Email" %}</label>{{ form.email }}</div>
+<div class="form-group"><label class="form-label">{% trans "National ID" %}</label>{{ form.national_id }}</div>
+<div class="form-group"><label class="form-label">{% trans "System User Account" %}</label>{{ form.user }}</div>
+<div class="form-group"><label class="form-label">{% trans "Department" %}</label>{{ form.department }}</div>
+<div class="form-group"><label class="form-label">{% trans "Position" %}</label>{{ form.position }}</div>
+<div class="form-group"><label class="form-label">{% trans "Hire Date" %}</label>{{ form.hire_date }}</div>
+<div class="form-group"><label class="form-label">{% trans "Monthly Salary (AFN)" %}</label>{{ form.salary }}</div>
+<div class="form-group"><label class="form-label">{% trans "Employment Status" %}</label>{{ form.employment_status }}</div>
+<div class="form-group"><label class="form-label">{% trans "Address" %}</label>{{ form.address }}</div>
+<div class="form-group"><label class="form-label">{% trans "Photo" %}</label>{{ form.photo }}</div>
+<div class="form-group"><label class="form-label">{% trans "Notes" %}</label>{{ form.notes }}</div>
+</div>
+<div class="flex gap-2 mt-3"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {% trans "Save Employee" %}</button><a href="{% url 'employees:list' %}" class="btn btn-outline">{% trans "Cancel" %}</a></div>
+</form></div></div>{% endblock %}

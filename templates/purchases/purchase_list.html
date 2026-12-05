@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Purchases" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% trans "Purchases" %}</div>
+<div class="page-actions">{% if perms.purchases.add_purchase %}<a href="{% url 'purchases:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Record Purchase" %}</a>{% endif %}</div></div>
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+<form method="get" class="flex gap-2">{{ search_form.q }}<button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button></form></div></div>
+<div class="kpi-card mb-4" style="display:inline-flex;gap:1rem;align-items:center;padding:1rem 1.5rem;">
+<div class="kpi-icon red"><i class="bi bi-box-arrow-in-down"></i></div>
+<div><div class="kpi-value currency" style="font-size:1.2rem;">AFN {{ total_spent|floatformat:0|intcomma }}</div><div class="kpi-label">{% trans "Total Spent" %}</div></div></div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Purchase #" %}</th><th>{% trans "Vehicle" %}</th><th>{% trans "Supplier" %}</th><th>{% trans "Date" %}</th><th>{% trans "Method" %}</th><th>{% trans "Total Cost" %}</th><th></th></tr></thead>
+<tbody>{% for p in purchases %}<tr>
+<td class="mono fw-600"><a href="{% url 'purchases:detail' p.pk %}">{{ p.purchase_number }}</a></td>
+<td><a href="{% url 'vehicles:detail' p.vehicle.pk %}">{{ p.vehicle.year }} {{ p.vehicle.brand }} {{ p.vehicle.model_name }}</a></td>
+<td>{{ p.supplier|default:"—" }}</td><td>{{ p.purchase_date }}</td>
+<td><span class="badge badge-neutral">{{ p.get_payment_method_display }}</span></td>
+<td class="currency fw-600">AFN {{ p.total_cost|floatformat:0|intcomma }}</td>
+<td><div class="flex gap-1"><a href="{% url 'purchases:detail' p.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-eye"></i></a>{% if perms.purchases.change_purchase %}<a href="{% url 'purchases:edit' p.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-pencil"></i></a>{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="7"><div class="empty-state"><div class="empty-icon"><i class="bi bi-box-arrow-in-down"></i></div><h4>{% trans "No purchases" %}</h4></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if is_paginated %}<div class="card-footer flex gap-1">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}<span class="page-link active">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}</div>{% endif %}
+</div>{% endblock %}

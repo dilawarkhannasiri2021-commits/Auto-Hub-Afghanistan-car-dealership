@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Notifications" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title"><i class="bi bi-bell-fill"></i> {% trans "Notifications" %}</div></div>
+{% if not overdue_installments and not low_inventory and not in_service_vehicles %}
+<div class="card"><div class="card-body"><div class="empty-state" style="padding:3rem;">
+<div class="empty-icon" style="background:var(--c-success-muted);color:var(--c-success);"><i class="bi bi-check-circle-fill"></i></div>
+<h4>{% trans "All clear!" %}</h4><p>{% trans "No alerts at this time." %}</p>
+</div></div></div>{% endif %}
+{% if overdue_installments %}
+<div class="card mb-4" style="border-color:var(--c-danger);"><div class="card-header" style="border-bottom-color:var(--c-danger);background:var(--c-danger-muted);">
+<div class="card-title text-danger"><i class="bi bi-exclamation-triangle-fill"></i> {% trans "Overdue Installments" %} <span class="badge badge-danger">{{ overdue_installments.count }}</span></div></div>
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>{% trans "Invoice" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Vehicle" %}</th><th>{% trans "#" %}</th><th>{% trans "Due Date" %}</th><th>{% trans "Amount" %}</th><th></th></tr></thead>
+<tbody>{% for inst in overdue_installments %}<tr>
+<td class="mono">{{ inst.sale.invoice_number }}</td><td>{{ inst.sale.customer.full_name }}</td><td>{{ inst.sale.vehicle.brand }} {{ inst.sale.vehicle.model_name }}</td>
+<td>{{ inst.installment_number }}</td><td class="text-danger fw-600">{{ inst.due_date }}</td>
+<td class="currency">AFN {{ inst.amount_due|floatformat:0|intcomma }}</td>
+<td><a href="{% url 'installments:sale_schedule' inst.sale.pk %}" class="btn btn-danger btn-sm">{% trans "View" %}</a></td>
+</tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% if low_inventory %}
+<div class="card mb-4" style="border-color:var(--c-warning);"><div class="card-header" style="background:var(--c-warning-muted);">
+<div class="card-title text-warning"><i class="bi bi-exclamation-triangle-fill"></i> {% trans "Low Inventory" %}</div></div>
+<div class="card-body"><p>{% blocktrans with count=available_count %}Only {{ count }} vehicle(s) available. Consider restocking.{% endblocktrans %}</p>
+{% if perms.vehicles.add_vehicle %}<a href="{% url 'vehicles:add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> {% trans "Add Vehicle" %}</a>{% endif %}</div></div>{% endif %}
+{% if in_service_vehicles %}
+<div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-tools"></i> {% trans "Vehicles In Service" %}</div></div>
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>{% trans "Stock #" %}</th><th>{% trans "Vehicle" %}</th><th>{% trans "Last Service" %}</th><th></th></tr></thead>
+<tbody>{% for v in in_service_vehicles %}<tr>
+<td class="mono">{{ v.stock_number }}</td><td>{{ v.year }} {{ v.brand }} {{ v.model_name }}</td>
+<td>{% with last=v.service_records.first %}{{ last.service_date|default:"—" }}{% endwith %}</td>
+<td><a href="{% url 'vehicles:detail' v.pk %}" class="btn btn-outline btn-sm">{% trans "View" %}</a></td>
+</tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

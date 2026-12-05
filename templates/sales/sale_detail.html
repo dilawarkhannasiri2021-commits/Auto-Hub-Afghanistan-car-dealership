@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{{ sale.invoice_number }}{% endblock %}
+{% block content %}
+<div class="page-header">
+<div><div class="breadcrumb"><a href="{% url 'sales:list' %}">{% trans "Sales" %}</a><span class="breadcrumb-sep">/</span><span>{{ sale.invoice_number }}</span></div>
+<div class="page-title">{% trans "Invoice" %} {{ sale.invoice_number }}</div></div>
+<div class="page-actions">
+  <button onclick="window.print()" class="btn btn-outline no-print"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+  {% if can_cancel %}<form method="post" action="{% url 'sales:cancel' sale.pk %}" style="display:inline;">{% csrf_token %}<button type="submit" class="btn btn-outline no-print" style="color:var(--c-danger);border-color:var(--c-danger);" onclick="return confirm('{% trans "Cancel this sale?" %}')"><i class="bi bi-x-circle"></i> {% trans "Cancel" %}</button></form>{% endif %}
+</div></div>
+
+<div style="display:grid;grid-template-columns:1fr 360px;gap:1rem;" id="printableInvoice">
+<div>
+<div class="card mb-4"><div class="card-body">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+    <div><div class="fw-700" style="font-size:1.1rem;">{{ company.name }}</div><div class="text-sm text-muted">{{ company.phone }} · {{ company.email }}</div><div class="text-sm text-muted">{{ company.address }}</div></div>
+    <div class="text-end"><div class="fw-700 text-primary" style="font-size:1rem;">{% trans "SALES INVOICE" %}</div><div class="mono fw-600">{{ sale.invoice_number }}</div><div class="text-sm text-muted">{{ sale.sale_date }}</div>{% if sale.salesman %}<div class="text-sm text-muted">{{ sale.salesman.get_full_name }}</div>{% endif %}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+    <div><div class="text-xs text-muted mb-1" style="text-transform:uppercase;letter-spacing:.05em;">{% trans "Sold To" %}</div>
+    <div class="fw-600">{{ sale.customer.full_name }}</div>{% if sale.customer.father_name %}<div class="text-sm">{% trans "Father" %}: {{ sale.customer.father_name }}</div>{% endif %}{% if sale.customer.tazkira_number %}<div class="text-sm mono">{% trans "Tazkira" %}: {{ sale.customer.tazkira_number }}</div>{% endif %}<div class="text-sm">{{ sale.customer.phone }}</div></div>
+    <div><div class="text-xs text-muted mb-1" style="text-transform:uppercase;letter-spacing:.05em;">{% trans "Vehicle" %}</div>
+    <div class="fw-600">{{ sale.vehicle.year }} {{ sale.vehicle.brand }} {{ sale.vehicle.model_name }} {{ sale.vehicle.trim }}</div><div class="text-sm mono">{% trans "VIN" %}: {{ sale.vehicle.vin }}</div><div class="text-sm mono">{% trans "Stock" %}: {{ sale.vehicle.stock_number }}</div>{% if sale.vehicle.plate_number %}<div class="text-sm mono">{% trans "Plate" %}: {{ sale.vehicle.plate_number }}</div>{% endif %}</div>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>{% trans "Description" %}</th><th style="text-align:end;">{% trans "Amount (AFN)" %}</th></tr></thead>
+    <tbody>
+      <tr><td>{% trans "Vehicle Price" %}</td><td class="currency" style="text-align:end;">{{ sale.vehicle_price|floatformat:0|intcomma }}</td></tr>
+      {% if sale.discount_amount %}<tr style="color:var(--c-danger);"><td>{% trans "Discount" %}</td><td class="currency" style="text-align:end;">- {{ sale.discount_amount|floatformat:0|intcomma }}</td></tr>{% endif %}
+      {% if sale.trade_in_value %}<tr style="color:var(--c-danger);"><td>{% trans "Trade-In Credit" %}</td><td class="currency" style="text-align:end;">- {{ sale.trade_in_value|floatformat:0|intcomma }}</td></tr>{% endif %}
+      {% if sale.tax_amount %}<tr><td>{% trans "Tax" %}</td><td class="currency" style="text-align:end;">+ {{ sale.tax_amount|floatformat:0|intcomma }}</td></tr>{% endif %}
+      {% if sale.commission_amount %}<tr><td>{% trans "Commission" %}</td><td class="currency" style="text-align:end;">+ {{ sale.commission_amount|floatformat:0|intcomma }}</td></tr>{% endif %}
+      <tr class="fw-700"><td>{% trans "TOTAL" %}</td><td class="currency text-primary" style="text-align:end;font-size:1.1rem;">AFN {{ sale.total_amount|floatformat:0|intcomma }}</td></tr>
+    </tbody>
+  </table>
+  {% if company.invoice_footer_note %}<hr class="divider"><p class="text-sm text-muted">{{ company.invoice_footer_note }}</p>{% endif %}
+</div></div>
+</div>
+<div>
+  <div class="card mb-4"><div class="card-header"><div class="card-title">{% trans "Status" %}</div></div><div class="card-body">
+    {% if sale.status == 'completed' %}<span class="badge badge-success" style="font-size:.82rem;padding:.4rem .8rem;">{{ sale.get_status_display }}</span>
+    {% elif sale.status == 'reservation' %}<span class="badge badge-warning" style="font-size:.82rem;padding:.4rem .8rem;">{{ sale.get_status_display }}</span>
+    {% else %}<span class="badge badge-danger" style="font-size:.82rem;padding:.4rem .8rem;">{{ sale.get_status_display }}</span>{% endif %}
+  </div></div>
+  <div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-cash-coin"></i> {% trans "Payments" %}</div></div>
+  <div class="table-wrapper"><table class="data-table">
+    <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Method" %}</th><th>{% trans "Amount" %}</th></tr></thead>
+    <tbody>{% for p in sale.payments.all %}<tr><td>{{ p.payment_date }}</td><td>{{ p.get_method_display }}</td><td class="currency">AFN {{ p.amount|floatformat:0|intcomma }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="text-center text-muted text-sm" style="padding:1rem;">{% trans "No payments." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-muted text-sm">{% trans "Balance Due" %}</span>
+      <span class="fw-700 currency {% if sale.balance_due > 0 %}text-warning{% else %}text-success{% endif %}">AFN {{ sale.balance_due|floatformat:0|intcomma }}</span>
+    </div>
+    {% if sale.status == 'completed' and perms.sales.add_salepayment and sale.balance_due > 0 %}
+    <form method="post" action="{% url 'sales:add_payment' sale.pk %}">{% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem;">
+      {{ payment_form.method }}{{ payment_form.amount }}{{ payment_form.payment_date }}{{ payment_form.reference }}
+    </div>
+    <button type="submit" class="btn btn-primary w-100 btn-sm">{% trans "Record Payment" %}</button></form>{% endif %}
+  </div></div>
+  {% if sale.payment_method == 'installment' %}
+  <div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-calendar-range"></i> {% trans "Installment Schedule" %}</div></div>
+  <div class="card-body"><a href="{% url 'installments:sale_schedule' sale.pk %}" class="btn btn-outline w-100"><i class="bi bi-arrow-right"></i> {% trans "View Schedule" %}</a></div></div>
+  {% endif %}
+</div>
+</div>{% endblock %}

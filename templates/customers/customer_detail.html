@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="breadcrumb"><a href="{% url 'customers:list' %}">{% trans "Customers" %}</a><span class="breadcrumb-sep">/</span><span>{{ customer.full_name }}</span></div>
+  <div class="page-title">{{ customer.full_name }}</div></div>
+  <div class="page-actions">
+    {% if perms.customers.change_customer %}<a href="{% url 'customers:edit' customer.pk %}" class="btn btn-outline"><i class="bi bi-pencil"></i> {% trans "Edit" %}</a>{% endif %}
+    {% if perms.customers.delete_customer %}<a href="{% url 'customers:delete' customer.pk %}" class="btn btn-outline" style="color:var(--c-danger);border-color:var(--c-danger);"><i class="bi bi-trash3"></i></a>{% endif %}
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:380px 1fr;gap:1rem;">
+<div>
+  <div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-person-vcard"></i> {% trans "Contact Info" %}</div></div><div class="card-body">
+    <div class="stat-row"><span class="stat-label">{% trans "Father's Name" %}</span><span class="stat-value">{{ customer.father_name|default:"—" }}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "Phone" %}</span><span class="stat-value mono">{{ customer.phone }}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "WhatsApp" %}</span><span class="stat-value mono">{{ customer.whatsapp|default:"—" }}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "Email" %}</span><span class="stat-value">{{ customer.email|default:"—" }}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "Tazkira" %}</span><span class="stat-value mono">{{ customer.tazkira_number|default:"—" }}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "Passport" %}</span><span class="stat-value mono">{{ customer.passport_number|default:"—" }}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "Province" %}</span><span class="stat-value">{{ customer.province|default:"—" }}{% if customer.district %}, {{ customer.district }}{% endif %}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "Address" %}</span><span class="stat-value">{{ customer.address|default:"—" }}</span></div>
+    <div class="stat-row"><span class="stat-label">{% trans "Occupation" %}</span><span class="stat-value">{{ customer.occupation|default:"—" }}</span></div>
+  </div></div>
+  <div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-paperclip"></i> {% trans "Documents" %}</div></div><div class="card-body">
+    {% for doc in customer.documents.all %}<div class="flex items-center justify-between mb-2 text-sm"><span>{{ doc.title }}</span><a href="{{ doc.file.url }}" target="_blank" class="btn btn-ghost btn-icon btn-sm"><i class="bi bi-download"></i></a></div>{% empty %}<p class="text-muted text-sm">{% trans "No documents." %}</p>{% endfor %}
+    {% if perms.customers.change_customer %}
+    <form method="post" action="{% url 'customers:add_document' customer.pk %}" enctype="multipart/form-data" class="flex gap-2 mt-3">{% csrf_token %}{{ document_form.title }}{{ document_form.file }}<button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-upload"></i></button></form>{% endif %}
+  </div></div>
+</div>
+<div>
+  <div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-receipt"></i> {% trans "Purchase History" %}</div></div>
+  {% if purchase_history %}<div class="table-wrapper"><table class="data-table"><thead><tr><th>{% trans "Invoice" %}</th><th>{% trans "Vehicle" %}</th><th>{% trans "Amount" %}</th><th>{% trans "Date" %}</th></tr></thead><tbody>{% for s in purchase_history %}<tr><td class="mono"><a href="{% url 'sales:detail' s.pk %}">{{ s.invoice_number }}</a></td><td>{{ s.vehicle.brand }} {{ s.vehicle.model_name }}</td><td class="currency">AFN {{ s.total_amount|floatformat:0|intcomma }}</td><td>{{ s.sale_date }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="card-body"><div class="empty-state" style="padding:1.5rem;"><div class="empty-icon"><i class="bi bi-receipt"></i></div><p>{% trans "No purchases yet." %}</p></div></div>{% endif %}
+  </div>
+  <div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-calendar-check"></i> {% trans "Installment History" %}</div></div>
+  <div class="card-body"><div class="empty-state" style="padding:1.5rem;"><div class="empty-icon"><i class="bi bi-calendar-check"></i></div><p>{% trans "Installments shown once sales are linked." %}</p></div></div></div>
+</div>
+</div>{% endblock %}
+{% block extra_js %}<script>
+const prov = document.getElementById('id_province');
+const dist = document.getElementById('id_district');
+if(prov&&dist){prov.addEventListener('change',function(){fetch(`{% url 'customers:ajax_districts' %}?province=${this.value}`).then(r=>r.json()).then(d=>{dist.innerHTML='<option value="">---------</option>';d.districts.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name_en;dist.appendChild(o);});});});}
+</script>{% endblock %}

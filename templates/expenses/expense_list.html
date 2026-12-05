@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Expenses" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% trans "Expenses" %}</div>
+<div class="page-actions">{% if perms.expenses.add_expense %}<a href="{% url 'expenses:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Record Expense" %}</a>{% endif %}</div></div>
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+<form method="get" class="flex gap-2 flex-wrap">{{ search_form.q }}{{ search_form.category }}<button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i></button></form></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+<div class="kpi-card"><div class="kpi-header"><div class="kpi-icon red"><i class="bi bi-wallet2"></i></div></div>
+<div class="kpi-value currency" style="font-size:1.2rem;">AFN {{ total_expenses|floatformat:0|intcomma }}</div><div class="kpi-label">{% trans "Total Expenses" %}</div></div>
+<div class="card"><div class="card-header"><div class="card-title">{% trans "By Category" %}</div></div><div class="card-body" style="display:flex;flex-wrap:wrap;gap:.4rem;">
+{% for row in by_category %}<span class="badge badge-neutral">{{ row.category }}: <strong>AFN {{ row.total|floatformat:0|intcomma }}</strong></span>{% empty %}<p class="text-muted text-sm">{% trans "No data." %}</p>{% endfor %}
+</div></div></div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Date" %}</th><th>{% trans "Title" %}</th><th>{% trans "Category" %}</th><th>{% trans "Paid To" %}</th><th>{% trans "Method" %}</th><th>{% trans "Amount" %}</th><th></th></tr></thead>
+<tbody>{% for exp in expenses %}<tr>
+<td>{{ exp.expense_date }}</td><td class="fw-600">{{ exp.title }}</td>
+<td><span class="badge badge-neutral">{{ exp.get_category_display }}</span></td>
+<td>{{ exp.paid_to|default:"—" }}</td><td>{{ exp.get_payment_method_display }}</td>
+<td class="currency fw-600">AFN {{ exp.amount|floatformat:0|intcomma }}</td>
+<td><div class="flex gap-1">{% if perms.expenses.change_expense %}<a href="{% url 'expenses:edit' exp.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-pencil"></i></a>{% endif %}{% if perms.expenses.delete_expense %}<a href="{% url 'expenses:delete' exp.pk %}" class="btn btn-outline btn-icon btn-sm" style="color:var(--c-danger);border-color:var(--c-danger);"><i class="bi bi-trash3"></i></a>{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="7"><div class="empty-state"><div class="empty-icon"><i class="bi bi-wallet2"></i></div><h4>{% trans "No expenses" %}</h4></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if is_paginated %}<div class="card-footer flex gap-1">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}<span class="page-link active">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}</div>{% endif %}
+</div>{% endblock %}

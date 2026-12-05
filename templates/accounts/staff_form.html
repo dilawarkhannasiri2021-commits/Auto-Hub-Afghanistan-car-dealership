@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if object %}{% trans "Edit Staff" %}{% else %}{% trans "Add Staff" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% if object %}{% trans "Edit Staff Account" %}{% else %}{% trans "Add Staff Account" %}{% endif %}</div></div>
+<div class="card" style="max-width:560px;"><div class="card-body">
+  <form method="post">{% csrf_token %}
+    {% for field in form %}
+    <div class="form-group"><label class="form-label">{{ field.label }}</label>{{ field }}
+    {% if field.help_text %}<div class="form-hint">{{ field.help_text }}</div>{% endif %}
+    {% if field.errors %}<div class="form-error">{{ field.errors|first }}</div>{% endif %}</div>
+    {% endfor %}
+    <div class="flex gap-2 mt-4"><button type="submit" class="btn btn-primary">{% trans "Save" %}</button><a href="{% url 'accounts:staff_list' %}" class="btn btn-outline">{% trans "Cancel" %}</a></div>
+  </form>
+</div></div>
+{% endblock %}

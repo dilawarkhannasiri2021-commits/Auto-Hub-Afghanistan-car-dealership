@@ -1,0 +1,61 @@
+{
+  "name": "autohub-afghanistan",
+  "version": "1.0.0",
+  "description": "AutoHub Afghanistan - Car Dealership Management System",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build-portable": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "af.autohub.dealership",
+    "productName": "AutoHub Afghanistan",
+    "copyright": "Copyright © 2026 AutoHub Afghanistan",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../",
+        "to": "django_app",
+        "filter": [
+          "**/*",
+          "!desktop/**",
+          "!node_modules/**",
+          "!staticfiles/**",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "!dist/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "src/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AutoHub Afghanistan",
+      "installerHeader": "src/assets/header.bmp",
+      "uninstallDisplayName": "AutoHub Afghanistan"
+    },
+    "portable": {
+      "artifactName": "AutoHub-Afghanistan-Portable.exe"
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}

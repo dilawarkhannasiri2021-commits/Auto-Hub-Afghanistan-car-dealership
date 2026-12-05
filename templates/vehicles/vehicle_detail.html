@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load i18n humanize %}
+{% block title %}{{ vehicle.stock_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="breadcrumb">
+      <a href="{% url 'vehicles:list' %}">{% trans "Vehicles" %}</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>{{ vehicle.stock_number }}</span>
+    </div>
+    <div class="page-title">{{ vehicle.year }} {{ vehicle.brand }} {{ vehicle.model_name }} {{ vehicle.trim }}</div>
+    <div class="page-subtitle mono">{{ vehicle.stock_number }}</div>
+  </div>
+  <div class="page-actions">
+    {% if perms.vehicles.change_vehicle %}<a href="{% url 'vehicles:edit' vehicle.pk %}" class="btn btn-outline"><i class="bi bi-pencil"></i> {% trans "Edit" %}</a>{% endif %}
+    {% if perms.vehicles.delete_vehicle %}<a href="{% url 'vehicles:delete' vehicle.pk %}" class="btn btn-outline" style="color:var(--c-danger);border-color:var(--c-danger);"><i class="bi bi-trash3"></i></a>{% endif %}
+  </div>
+</div>
+
+{% if vehicle.images.all %}
+<div class="card mb-4">
+  <div class="card-body" style="padding:.75rem;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.5rem;">
+      {% for img in vehicle.images.all %}<img src="{{ img.image.url }}" style="border-radius:var(--radius);aspect-ratio:4/3;object-fit:cover;width:100%;" alt="">{% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:1fr 380px;gap:1rem;">
+
+  <div>
+    <!-- Spec -->
+    <div class="card mb-4">
+      <div class="card-header"><div class="card-title"><i class="bi bi-list-ul"></i> {% trans "Specification" %}</div></div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem;">
+          <div class="stat-row"><span class="stat-label">{% trans "VIN" %}</span><span class="stat-value mono">{{ vehicle.vin }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Engine #" %}</span><span class="stat-value mono">{{ vehicle.engine_number|default:"—" }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Chassis #" %}</span><span class="stat-value mono">{{ vehicle.chassis_number|default:"—" }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Plate #" %}</span><span class="stat-value mono">{{ vehicle.plate_number|default:"—" }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Color" %}</span><span class="stat-value">{{ vehicle.color|default:"—" }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Mileage" %}</span><span class="stat-value">{{ vehicle.mileage_km|intcomma }} km</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Fuel" %}</span><span class="stat-value">{{ vehicle.get_fuel_type_display }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Transmission" %}</span><span class="stat-value">{{ vehicle.get_transmission_display }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Body Type" %}</span><span class="stat-value">{{ vehicle.get_body_type_display }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Drive Type" %}</span><span class="stat-value">{{ vehicle.get_drive_type_display|default:"—" }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Doors / Seats" %}</span><span class="stat-value">{{ vehicle.doors }} / {{ vehicle.seats }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Supplier" %}</span><span class="stat-value">{{ vehicle.supplier|default:"—" }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Import Country" %}</span><span class="stat-value">{{ vehicle.import_country|default:"—" }}</span></div>
+          <div class="stat-row"><span class="stat-label">{% trans "Purchase Date" %}</span><span class="stat-value">{{ vehicle.purchase_date|default:"—" }}</span></div>
+        </div>
+        {% if vehicle.description %}<hr class="divider"><p class="text-sm text-muted">{{ vehicle.description }}</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- Service history -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-tools"></i> {% trans "Service History" %}</div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Description" %}</th><th>{% trans "By" %}</th><th>{% trans "Cost" %}</th></tr></thead>
+          <tbody>
+            {% for rec in vehicle.service_records.all %}
+            <tr>
+              <td>{{ rec.service_date }}</td>
+              <td>{{ rec.description }}</td>
+              <td>{{ rec.performed_by|default:"—" }}</td>
+              <td class="currency">AFN {{ rec.cost|floatformat:0|intcomma }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4"><div class="empty-state" style="padding:1.5rem;"><p>{% trans "No service records." %}</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if perms.vehicles.change_vehicle %}
+      <div class="card-footer">
+        <form method="post" action="{% url 'vehicles:add_service' vehicle.pk %}" class="flex gap-2 flex-wrap">
+          {% csrf_token %}
+          <input type="date" name="service_date" class="form-control" style="width:150px;" required>
+          <input type="text" name="description" class="form-control flex-1" placeholder="{% trans 'Description' %}" required>
+          <input type="number" name="cost" class="form-control" style="width:120px;" placeholder="{% trans 'Cost (AFN)' %}" value="0" min="0">
+          <input type="text" name="performed_by" class="form-control" style="width:150px;" placeholder="{% trans 'Performed by' %}">
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> {% trans "Add" %}</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div>
+    <!-- Status -->
+    <div class="card mb-4">
+      <div class="card-header"><div class="card-title"><i class="bi bi-activity"></i> {% trans "Status" %}</div></div>
+      <div class="card-body">
+        <div class="mb-3">
+          {% if vehicle.status == "available" %}<span class="badge badge-success" style="font-size:.82rem;padding:.4rem .8rem;">{{ vehicle.get_status_display }}</span>
+          {% elif vehicle.status == "reserved" %}<span class="badge badge-warning" style="font-size:.82rem;padding:.4rem .8rem;">{{ vehicle.get_status_display }}</span>
+          {% elif vehicle.status == "sold" %}<span class="badge badge-neutral" style="font-size:.82rem;padding:.4rem .8rem;">{{ vehicle.get_status_display }}</span>
+          {% elif vehicle.status == "in_service" %}<span class="badge badge-danger" style="font-size:.82rem;padding:.4rem .8rem;">{{ vehicle.get_status_display }}</span>
+          {% else %}<span class="badge badge-info" style="font-size:.82rem;padding:.4rem .8rem;">{{ vehicle.get_status_display }}</span>{% endif %}
+        </div>
+        {% if perms.vehicles.change_vehicle %}
+        <form method="post" action="{% url 'vehicles:change_status' vehicle.pk %}" class="flex gap-2">
+          {% csrf_token %}
+          <select name="status" class="form-select">
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if value == vehicle.status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">{% trans "Update" %}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Cost breakdown -->
+    <div class="card mb-4">
+      <div class="card-header"><div class="card-title"><i class="bi bi-calculator"></i> {% trans "Cost Breakdown" %}</div></div>
+      <div class="card-body">
+        <div class="stat-row"><span class="stat-label">{% trans "Purchase" %}</span><span class="stat-value currency">AFN {{ vehicle.purchase_cost|floatformat:0|intcomma }}</span></div>
+        <div class="stat-row"><span class="stat-label">{% trans "Transport" %}</span><span class="stat-value currency">AFN {{ vehicle.transport_cost|floatformat:0|intcomma }}</span></div>
+        <div class="stat-row"><span class="stat-label">{% trans "Customs" %}</span><span class="stat-value currency">AFN {{ vehicle.customs_cost|floatformat:0|intcomma }}</span></div>
+        <div class="stat-row"><span class="stat-label">{% trans "Repair" %}</span><span class="stat-value currency">AFN {{ vehicle.repair_cost|floatformat:0|intcomma }}</span></div>
+        <div class="stat-row"><span class="stat-label">{% trans "Accessories" %}</span><span class="stat-value currency">AFN {{ vehicle.accessories_cost|floatformat:0|intcomma }}</span></div>
+        <div class="stat-row"><span class="stat-label">{% trans "Other" %}</span><span class="stat-value currency">AFN {{ vehicle.other_cost|floatformat:0|intcomma }}</span></div>
+        <hr class="divider">
+        <div class="stat-row fw-600"><span class="stat-label">{% trans "Total Cost" %}</span><span class="stat-value currency">AFN {{ vehicle.total_cost|floatformat:0|intcomma }}</span></div>
+        <div class="stat-row fw-600"><span class="stat-label">{% trans "Selling Price" %}</span><span class="stat-value currency">AFN {{ vehicle.selling_price|floatformat:0|intcomma }}</span></div>
+        <div class="stat-row fw-600 {% if vehicle.profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+          <span class="stat-label">{% trans "Est. Profit" %}</span>
+          <span class="stat-value currency">AFN {{ vehicle.profit|floatformat:0|intcomma }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="card">
+      <div class="card-header"><div class="card-title"><i class="bi bi-paperclip"></i> {% trans "Documents" %}</div></div>
+      <div class="card-body">
+        {% for doc in vehicle.documents.all %}
+        <div class="flex items-center justify-between mb-2" style="font-size:.84rem;">
+          <span>{{ doc.title }}</span>
+          <a href="{{ doc.file.url }}" target="_blank" class="btn btn-ghost btn-icon btn-sm"><i class="bi bi-download"></i></a>
+        </div>
+        {% empty %}<p class="text-muted text-sm">{% trans "No documents uploaded." %}</p>{% endfor %}
+        {% if perms.vehicles.change_vehicle %}
+        <form method="post" action="{% url 'vehicles:add_document' vehicle.pk %}" enctype="multipart/form-data" class="flex gap-2 mt-3">
+          {% csrf_token %}
+          {{ document_form.title }}
+          {{ document_form.file }}
+          <button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-upload"></i></button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

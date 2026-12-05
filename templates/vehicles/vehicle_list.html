@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load i18n humanize %}
+{% block title %}{% trans "Vehicles" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">{% trans "Vehicle Inventory" %}</div>
+    <div class="page-subtitle">
+      {{ status_counts.available|default:0 }} {% trans "available" %} ·
+      {{ status_counts.reserved|default:0 }} {% trans "reserved" %} ·
+      {{ status_counts.sold|default:0 }} {% trans "sold" %}
+    </div>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'vehicles:recycle_bin' %}" class="btn btn-outline btn-sm"><i class="bi bi-trash3"></i> {% trans "Recycle Bin" %}</a>
+    {% if perms.vehicles.add_vehicle %}
+    <a href="{% url 'vehicles:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Add Vehicle" %}</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Filter bar -->
+<div class="card mb-4">
+  <div class="card-body" style="padding:.85rem 1.25rem;">
+    <form method="get" class="flex gap-2 flex-wrap items-center">
+      <div style="position:relative;flex:1;min-width:200px;">
+        <i class="bi bi-search" style="position:absolute;inset-inline-start:.7rem;top:50%;transform:translateY(-50%);color:var(--text-light);font-size:.8rem;"></i>
+        {{ search_form.q }}
+      </div>
+      {{ search_form.status }}
+      {{ search_form.brand }}
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button>
+      <a href="{% url 'vehicles:list' %}" class="btn btn-outline btn-sm">{% trans "Clear" %}</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th data-sort>{% trans "Stock #" %} <span class="sort-icon">⇅</span></th>
+          <th data-sort>{% trans "Vehicle" %} <span class="sort-icon">⇅</span></th>
+          <th data-sort>{% trans "VIN" %} <span class="sort-icon">⇅</span></th>
+          <th>{% trans "Status" %}</th>
+          <th data-sort>{% trans "Selling Price" %} <span class="sort-icon">⇅</span></th>
+          <th data-sort>{% trans "Est. Profit" %} <span class="sort-icon">⇅</span></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vehicle in vehicles %}
+        <tr>
+          <td class="mono fw-600">{{ vehicle.stock_number }}</td>
+          <td>
+            <div class="fw-600">{{ vehicle.year }} {{ vehicle.brand }} {{ vehicle.model_name }}</div>
+            <div class="text-xs text-muted">{{ vehicle.get_fuel_type_display }} · {{ vehicle.get_transmission_display }}</div>
+          </td>
+          <td class="mono text-xs">{{ vehicle.vin }}</td>
+          <td>
+            {% if vehicle.status == "available" %}<span class="badge badge-success"><i class="bi bi-circle-fill" style="font-size:.45rem;"></i> {{ vehicle.get_status_display }}</span>
+            {% elif vehicle.status == "reserved" %}<span class="badge badge-warning">{{ vehicle.get_status_display }}</span>
+            {% elif vehicle.status == "sold" %}<span class="badge badge-neutral">{{ vehicle.get_status_display }}</span>
+            {% elif vehicle.status == "in_service" %}<span class="badge badge-danger">{{ vehicle.get_status_display }}</span>
+            {% else %}<span class="badge badge-info">{{ vehicle.get_status_display }}</span>{% endif %}
+          </td>
+          <td class="currency">AFN {{ vehicle.selling_price|floatformat:0|intcomma }}</td>
+          <td class="currency {% if vehicle.profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+            AFN {{ vehicle.profit|floatformat:0|intcomma }}
+          </td>
+          <td>
+            <div class="flex gap-1">
+              <a href="{% url 'vehicles:detail' vehicle.pk %}" class="btn btn-outline btn-icon btn-sm" title="{% trans 'View' %}"><i class="bi bi-eye"></i></a>
+              {% if perms.vehicles.change_vehicle %}
+              <a href="{% url 'vehicles:edit' vehicle.pk %}" class="btn btn-outline btn-icon btn-sm" title="{% trans 'Edit' %}"><i class="bi bi-pencil"></i></a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-car-front"></i></div>
+            <h4>{% trans "No vehicles found" %}</h4>
+            <p>{% trans "Try adjusting your search or add a new vehicle." %}</p>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_paginated %}
+  <div class="card-footer flex gap-1">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    <span class="page-link active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

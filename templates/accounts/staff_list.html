@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Staff Accounts" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title">{% trans "Staff Accounts" %}</div>
+  {% if perms.accounts.add_user %}
+  <div class="page-actions"><a href="{% url 'accounts:staff_add' %}" class="btn btn-primary"><i class="bi bi-person-plus-fill"></i> {% trans "Add Staff" %}</a></div>
+  {% endif %}
+</div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+  <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Username" %}</th><th>{% trans "Role" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+  <tbody>
+  {% for member in staff_members %}
+  <tr>
+    <td class="fw-600">{{ member.get_full_name|default:"—" }}</td>
+    <td class="mono">{{ member.username }}</td>
+    <td><span class="badge badge-primary">{{ member.get_role_display }}</span></td>
+    <td>{% if member.is_active_employee %}<span class="badge badge-success">{% trans "Active" %}</span>{% else %}<span class="badge badge-neutral">{% trans "Inactive" %}</span>{% endif %}</td>
+    <td>{% if perms.accounts.change_user %}<a href="{% url 'accounts:staff_edit' member.pk %}" class="btn btn-outline btn-sm"><i class="bi bi-pencil"></i></a>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="5"><div class="empty-state"><div class="empty-icon"><i class="bi bi-people"></i></div><p>{% trans "No staff accounts." %}</p></div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}<div class="card-footer flex gap-1">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+  <span class="page-link active">{{ page_obj.number }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+</div>{% endif %}
+</div>
+{% endblock %}

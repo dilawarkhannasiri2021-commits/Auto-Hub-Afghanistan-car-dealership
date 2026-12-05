@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{{ purchase.purchase_number }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><div class="breadcrumb"><a href="{% url 'purchases:list' %}">{% trans "Purchases" %}</a><span class="breadcrumb-sep">/</span><span>{{ purchase.purchase_number }}</span></div><div class="page-title">{{ purchase.purchase_number }}</div></div>
+<div class="page-actions">{% if perms.purchases.change_purchase %}<a href="{% url 'purchases:edit' purchase.pk %}" class="btn btn-outline"><i class="bi bi-pencil"></i> {% trans "Edit" %}</a>{% endif %}</div></div>
+<div style="display:grid;grid-template-columns:380px 1fr;gap:1rem;">
+<div><div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-box-arrow-in-down"></i> {% trans "Purchase Details" %}</div></div><div class="card-body">
+<div class="stat-row"><span class="stat-label">{% trans "Purchase #" %}</span><span class="stat-value mono">{{ purchase.purchase_number }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Date" %}</span><span class="stat-value">{{ purchase.purchase_date }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Supplier" %}</span><span class="stat-value">{% if purchase.supplier %}<a href="{% url 'suppliers:detail' purchase.supplier.pk %}">{{ purchase.supplier }}</a>{% else %}—{% endif %}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Vehicle" %}</span><span class="stat-value"><a href="{% url 'vehicles:detail' purchase.vehicle.pk %}">{{ purchase.vehicle }}</a></span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Payment" %}</span><span class="stat-value">{{ purchase.get_payment_method_display }}</span></div>
+<hr class="divider">
+<div class="stat-row"><span class="stat-label">{% trans "Purchase Price" %}</span><span class="stat-value currency">AFN {{ purchase.purchase_price|floatformat:0|intcomma }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Extra Costs" %}</span><span class="stat-value currency">AFN {{ purchase.extra_costs|floatformat:0|intcomma }}</span></div>
+<div class="stat-row fw-600"><span class="stat-label">{% trans "Total Cost" %}</span><span class="stat-value currency text-danger">AFN {{ purchase.total_cost|floatformat:0|intcomma }}</span></div>
+{% if purchase.notes %}<hr class="divider"><p class="text-sm text-muted">{{ purchase.notes }}</p>{% endif %}
+</div></div></div>
+<div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-paperclip"></i> {% trans "Documents" %}</div></div><div class="card-body">
+{% for doc in purchase.documents.all %}<div class="flex items-center justify-between mb-2 text-sm"><span>{{ doc.title }}</span><a href="{{ doc.file.url }}" target="_blank" class="btn btn-ghost btn-icon btn-sm"><i class="bi bi-download"></i></a></div>{% empty %}<p class="text-muted text-sm">{% trans "No documents." %}</p>{% endfor %}
+{% if perms.purchases.change_purchase %}<form method="post" action="{% url 'purchases:add_document' purchase.pk %}" enctype="multipart/form-data" class="flex gap-2 mt-3">{% csrf_token %}{{ document_form.title }}{{ document_form.file }}<button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-upload"></i></button></form>{% endif %}
+</div></div></div>{% endblock %}

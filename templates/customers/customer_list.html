@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Customers" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">{% trans "Customers" %}</div></div>
+  <div class="page-actions">
+    <a href="{% url 'customers:recycle_bin' %}" class="btn btn-outline btn-sm"><i class="bi bi-trash3"></i></a>
+    {% if perms.customers.add_customer %}<a href="{% url 'customers:add' %}" class="btn btn-primary"><i class="bi bi-person-plus-fill"></i> {% trans "Add Customer" %}</a>{% endif %}
+  </div>
+</div>
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+  <form method="get" class="flex gap-2">{{ search_form.q }}<button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button><a href="{% url 'customers:list' %}" class="btn btn-outline btn-sm">{% trans "Clear" %}</a></form>
+</div></div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Name" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Tazkira / Passport" %}</th><th>{% trans "Province" %}</th><th></th></tr></thead>
+<tbody>{% for c in customers %}<tr>
+<td class="fw-600"><a href="{% url 'customers:detail' c.pk %}">{{ c.full_name }}</a></td>
+<td class="mono">{{ c.phone }}</td>
+<td class="mono text-sm">{{ c.tazkira_number|default:c.passport_number|default:"—" }}</td>
+<td>{{ c.province|default:"—" }}</td>
+<td><div class="flex gap-1">
+  <a href="{% url 'customers:detail' c.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-eye"></i></a>
+  {% if perms.customers.change_customer %}<a href="{% url 'customers:edit' c.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-pencil"></i></a>{% endif %}
+</div></td>
+</tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><div class="empty-icon"><i class="bi bi-people"></i></div><h4>{% trans "No customers" %}</h4></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if is_paginated %}<div class="card-footer flex gap-1">
+{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+<span class="page-link active">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>
+{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+</div>{% endif %}
+</div>{% endblock %}

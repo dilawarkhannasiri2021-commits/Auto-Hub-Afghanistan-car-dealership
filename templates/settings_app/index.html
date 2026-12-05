@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% trans "Settings" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title"><i class="bi bi-gear-fill"></i> {% trans "Settings" %}</div></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div style="display:grid;grid-template-columns:1fr 360px;gap:1rem;align-items:start;">
+<div>
+<div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-building"></i> {% trans "Dealership Information" %}</div></div><div class="card-body">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+<div class="form-group" style="grid-column:1/-1;"><label class="form-label">{% trans "Dealership Name" %}</label>{{ form.name }}</div>
+<div class="form-group"><label class="form-label">{% trans "Phone" %}</label>{{ form.phone }}</div>
+<div class="form-group"><label class="form-label">{% trans "WhatsApp" %}</label>{{ form.whatsapp }}</div>
+<div class="form-group"><label class="form-label">{% trans "Email" %}</label>{{ form.email }}</div>
+<div class="form-group" style="grid-column:1/-1;"><label class="form-label">{% trans "Address" %}</label>{{ form.address }}</div>
+</div></div></div>
+<div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-currency-exchange"></i> {% trans "Financial Settings" %}</div></div><div class="card-body">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+<div class="form-group"><label class="form-label">{% trans "Base Currency" %}</label>{{ form.base_currency }}</div>
+<div class="form-group"><label class="form-label">{% trans "USD Exchange Rate" %}</label>{{ form.usd_exchange_rate }}</div>
+<div class="form-group"><label class="form-label">{% trans "Default Tax Rate (%)" %}</label>{{ form.tax_rate_percent }}</div>
+<div class="form-group flex items-center gap-2" style="align-self:flex-end;padding-bottom:.5rem;">{{ form.enable_usd_display }}<label class="form-check-label" style="margin-bottom:0;">{% trans "Show USD on invoices" %}</label></div>
+</div></div></div>
+<div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-file-text"></i> {% trans "Invoice Footer" %}</div></div><div class="card-body">
+{{ form.invoice_footer_note }}<div class="form-hint">{% trans "Printed at bottom of every invoice." %}</div></div></div>
+</div>
+<div>
+<div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-palette"></i> {% trans "Branding & Theme" %}</div></div><div class="card-body">
+{% if profile.logo %}<img src="{{ profile.logo.url }}" style="max-height:70px;border-radius:var(--radius);margin-bottom:.75rem;">{% endif %}
+<div class="form-group"><label class="form-label">{% trans "Logo" %}</label>{{ form.logo }}</div>
+{% if profile.stamp %}<img src="{{ profile.stamp.url }}" style="max-height:50px;opacity:.7;margin-bottom:.75rem;">{% endif %}
+<div class="form-group"><label class="form-label">{% trans "Stamp" %}</label>{{ form.stamp }}</div>
+<div class="form-group"><label class="form-label">{% trans "Default Theme" %}</label>{{ form.default_theme }}</div>
+</div></div>
+<button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-circle-fill"></i> {% trans "Save Settings" %}</button>
+</div>
+</div></form>{% endblock %}

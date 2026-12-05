@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Reports" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% trans "Reports" %}</div></div>
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+<form method="get" class="flex gap-3 items-center flex-wrap">
+<div class="form-group mb-0"><label class="form-label">{% trans "From" %}</label><input type="date" name="from_date" value="{{ from_date }}" class="form-control"></div>
+<div class="form-group mb-0"><label class="form-label">{% trans "To" %}</label><input type="date" name="to_date" value="{{ to_date }}" class="form-control"></div>
+<div style="align-self:flex-end;"><button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div>
+</form></div></div>
+<div class="kpi-grid" style="margin-bottom:1rem;">
+<div class="kpi-card"><div class="kpi-header"><div class="kpi-icon green"><i class="bi bi-graph-up-arrow"></i></div></div><div class="kpi-value currency" style="font-size:1.1rem;">AFN {{ revenue|floatformat:0|intcomma }}</div><div class="kpi-label">{% trans "Revenue" %}</div></div>
+<div class="kpi-card"><div class="kpi-header"><div class="kpi-icon red"><i class="bi bi-wallet2"></i></div></div><div class="kpi-value currency" style="font-size:1.1rem;">AFN {{ total_expenses|floatformat:0|intcomma }}</div><div class="kpi-label">{% trans "Expenses" %}</div></div>
+<div class="kpi-card"><div class="kpi-header"><div class="kpi-icon {% if net_profit >= 0 %}green{% else %}red{% endif %}"><i class="bi bi-bar-chart-fill"></i></div></div><div class="kpi-value currency {% if net_profit >= 0 %}text-success{% else %}text-danger{% endif %}" style="font-size:1.1rem;">AFN {{ net_profit|floatformat:0|intcomma }}</div><div class="kpi-label">{% trans "Net Profit" %}</div></div>
+<div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="bi bi-receipt"></i></div></div><div class="kpi-value">{{ sales_count }}</div><div class="kpi-label">{% trans "Sales Count" %}</div></div>
+</div>
+<div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-download"></i> {% trans "Export" %}</div></div><div class="card-body flex gap-2 flex-wrap">
+<a href="{% url 'reports:export_sales_pdf' %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline"><i class="bi bi-file-pdf"></i> {% trans "Sales PDF" %}</a>
+<a href="{% url 'reports:export_sales_excel' %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline"><i class="bi bi-file-excel"></i> {% trans "Sales Excel" %}</a>
+<a href="{% url 'reports:export_expenses_excel' %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline"><i class="bi bi-file-excel"></i> {% trans "Expenses Excel" %}</a>
+<a href="{% url 'reports:export_inventory_excel' %}" class="btn btn-outline"><i class="bi bi-file-excel"></i> {% trans "Inventory Excel" %}</a>
+<a href="{% url 'reports:export_profit_pdf' %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline"><i class="bi bi-file-pdf"></i> {% trans "P&L PDF" %}</a>
+<a href="{% url 'reports:accounting' %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-primary"><i class="bi bi-bar-chart-line-fill"></i> {% trans "Accounting View" %}</a>
+</div></div>
+<div style="display:grid;grid-template-columns:1fr 360px;gap:1rem;">
+<div class="card"><div class="card-header"><div class="card-title">{% trans "Sales in Period" %}</div></div><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Invoice" %}</th><th>{% trans "Date" %}</th><th>{% trans "Vehicle" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Total" %}</th></tr></thead>
+<tbody>{% for sale in sales %}<tr>
+<td class="mono"><a href="{% url 'sales:detail' sale.pk %}">{{ sale.invoice_number }}</a></td>
+<td>{{ sale.sale_date }}</td><td>{{ sale.vehicle.brand }} {{ sale.vehicle.model_name }}</td>
+<td>{{ sale.customer.full_name }}</td><td class="currency">AFN {{ sale.total_amount|floatformat:0|intcomma }}</td>
+</tr>{% empty %}<tr><td colspan="5"><div class="empty-state" style="padding:1.5rem;"><p>{% trans "No sales in this period." %}</p></div></td></tr>{% endfor %}
+</tbody></table></div></div>
+<div>
+<div class="card mb-4"><div class="card-header"><div class="card-title">{% trans "Expenses by Category" %}</div></div><div class="card-body">
+{% for row in expenses_by_category %}<div class="stat-row"><span class="stat-label">{{ row.category }}</span><span class="stat-value currency">AFN {{ row.total|floatformat:0|intcomma }}</span></div>
+{% empty %}<p class="text-muted text-sm">{% trans "No expenses in this period." %}</p>{% endfor %}
+</div></div>
+<div class="card"><div class="card-header"><div class="card-title">{% trans "Top Brands" %}</div></div><div class="card-body">
+{% for v in top_vehicles %}<div class="stat-row"><span class="stat-label">{{ v.brand }} {{ v.model_name }}</span><span class="badge badge-primary">{{ v.count }}</span></div>{% empty %}<p class="text-muted text-sm">{% trans "No data." %}</p>{% endfor %}
+</div></div>
+</div></div>{% endblock %}

@@ -1,0 +1,202 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} — {{ company.name|default:"AutoHub Afghanistan" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/autohub.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────── -->
+  <aside id="sidebar" class="sidebar">
+
+    <div class="sidebar-brand">
+      {% if company.logo %}
+        <img src="{{ company.logo.url }}" class="sidebar-logo" style="object-fit:contain; padding:4px;" alt="logo">
+      {% else %}
+        <div class="sidebar-logo">AH</div>
+      {% endif %}
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">{{ company.name|default:"AutoHub" }}</div>
+        <div class="sidebar-brand-sub">{% trans "Dealership ERP" %}</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+
+      <div class="nav-section-label">{% trans "Overview" %}</div>
+      <a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        <i class="bi bi-speedometer2 nav-icon"></i>
+        <span class="nav-label">{% trans "Dashboard" %}</span>
+      </a>
+
+      <div class="nav-section-label">{% trans "Inventory" %}</div>
+      <a href="{% url 'vehicles:list' %}" class="nav-link {% if 'vehicles' in request.path %}active{% endif %}">
+        <i class="bi bi-car-front-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Vehicles" %}</span>
+      </a>
+      <a href="{% url 'purchases:list' %}" class="nav-link {% if 'purchases' in request.path %}active{% endif %}">
+        <i class="bi bi-box-arrow-in-down nav-icon"></i>
+        <span class="nav-label">{% trans "Purchases" %}</span>
+      </a>
+
+      <div class="nav-section-label">{% trans "Sales" %}</div>
+      <a href="{% url 'sales:pos' %}" class="nav-link {% if request.path == '/sales/pos/' %}active{% endif %}">
+        <i class="bi bi-cash-register nav-icon"></i>
+        <span class="nav-label">{% trans "Point of Sale" %}</span>
+      </a>
+      <a href="{% url 'sales:list' %}" class="nav-link {% if 'sales' in request.path and request.path != '/sales/pos/' %}active{% endif %}">
+        <i class="bi bi-receipt nav-icon"></i>
+        <span class="nav-label">{% trans "Sales History" %}</span>
+      </a>
+      <a href="{% url 'installments:list' %}" class="nav-link {% if 'installments' in request.path %}active{% endif %}">
+        <i class="bi bi-calendar-check nav-icon"></i>
+        <span class="nav-label">{% trans "Installments" %}</span>
+      </a>
+
+      <div class="nav-section-label">{% trans "People" %}</div>
+      <a href="{% url 'customers:list' %}" class="nav-link {% if 'customers' in request.path %}active{% endif %}">
+        <i class="bi bi-people-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Customers" %}</span>
+      </a>
+      <a href="{% url 'suppliers:list' %}" class="nav-link {% if 'suppliers' in request.path %}active{% endif %}">
+        <i class="bi bi-building nav-icon"></i>
+        <span class="nav-label">{% trans "Suppliers" %}</span>
+      </a>
+      <a href="{% url 'employees:list' %}" class="nav-link {% if 'employees' in request.path %}active{% endif %}">
+        <i class="bi bi-person-badge-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Employees" %}</span>
+      </a>
+      {% if perms.accounts.view_user %}
+      <a href="{% url 'accounts:staff_list' %}" class="nav-link {% if 'staff' in request.path %}active{% endif %}">
+        <i class="bi bi-shield-lock-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Staff Accounts" %}</span>
+      </a>
+      {% endif %}
+
+      <div class="nav-section-label">{% trans "Finance" %}</div>
+      <a href="{% url 'expenses:list' %}" class="nav-link {% if 'expenses' in request.path %}active{% endif %}">
+        <i class="bi bi-wallet2 nav-icon"></i>
+        <span class="nav-label">{% trans "Expenses" %}</span>
+      </a>
+      <a href="{% url 'reports:accounting' %}" class="nav-link {% if 'accounting' in request.path %}active{% endif %}">
+        <i class="bi bi-bar-chart-line-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Accounting" %}</span>
+      </a>
+      <a href="{% url 'reports:index' %}" class="nav-link {% if 'reports' in request.path and 'accounting' not in request.path %}active{% endif %}">
+        <i class="bi bi-file-earmark-bar-graph-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Reports" %}</span>
+      </a>
+
+      <div class="nav-section-label">{% trans "System" %}</div>
+      <a href="{% url 'notifications:index' %}" class="nav-link {% if 'notifications' in request.path %}active{% endif %}">
+        <i class="bi bi-bell-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Notifications" %}</span>
+      </a>
+      <a href="{% url 'settings_app:index' %}" class="nav-link {% if 'settings' in request.path %}active{% endif %}">
+        <i class="bi bi-gear-fill nav-icon"></i>
+        <span class="nav-label">{% trans "Settings" %}</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="sidebarToggle" class="sidebar-toggle">
+        <i id="collapseIcon" class="bi bi-layout-sidebar-inset nav-icon"></i>
+        <span class="toggle-label">{% trans "Collapse" %}</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────────── -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button id="mobileSidebarToggle" class="btn btn-ghost btn-icon" style="display:none;" aria-label="Menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <style>@media(max-width:768px){#mobileSidebarToggle{display:flex!important;}}</style>
+
+      <div class="topbar-search">
+        <i class="bi bi-search search-icon"></i>
+        <input type="search" placeholder="{% trans 'Search...' %}" id="globalSearch">
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <!-- Language switcher -->
+      <form action="{% url 'set_language' %}" method="post" id="langForm">
+        {% csrf_token %}
+        <input name="next" type="hidden" value="{{ request.path }}">
+        {% get_current_language as CURRENT_LANG %}
+        {% get_available_languages as LANGS %}
+        <select name="language" class="lang-select" onchange="document.getElementById('langForm').submit()">
+          {% for code, name in LANGS %}
+            <option value="{{ code }}" {% if code == CURRENT_LANG %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+
+      <!-- Dark mode toggle -->
+      <button id="themeToggle" class="topbar-action" title="{% trans 'Toggle theme' %}">
+        <i id="themeIcon" class="bi bi-moon"></i>
+      </button>
+
+      <!-- Notifications -->
+      <a href="{% url 'notifications:index' %}" class="topbar-action" title="{% trans 'Notifications' %}">
+        <i class="bi bi-bell"></i>
+      </a>
+
+      <!-- User -->
+      <div class="topbar-user dropdown">
+        {% if request.user.profile_picture %}
+          <img src="{{ request.user.profile_picture.url }}" class="avatar" alt="{{ request.user.initials }}">
+        {% else %}
+          <div class="avatar">{{ request.user.initials }}</div>
+        {% endif %}
+        <div>
+          <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+          <div class="user-role">{{ request.user.get_role_display }}</div>
+        </div>
+      </div>
+
+      <a href="{% url 'accounts:logout' %}" class="topbar-action" title="{% trans 'Log out' %}">
+        <i class="bi bi-box-arrow-right"></i>
+      </a>
+    </header>
+
+    <!-- Page content -->
+    <main class="page-content">
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %}" data-autohide="4000">
+            <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+
+    </main>
+  </div>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/form-autostyle.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

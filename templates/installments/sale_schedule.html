@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Installment Schedule" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div><div class="breadcrumb"><a href="{% url 'installments:list' %}">{% trans "Installments" %}</a><span class="breadcrumb-sep">/</span><span>{{ sale.invoice_number }}</span></div>
+<div class="page-title">{% trans "Schedule" %} · {{ sale.invoice_number }}</div></div></div>
+<div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1rem;">
+<div class="kpi-card"><div class="kpi-label">{% trans "Customer" %}</div><div class="fw-600 mt-1">{{ sale.customer.full_name }}</div></div>
+<div class="kpi-card"><div class="kpi-label">{% trans "Vehicle" %}</div><div class="fw-600 mt-1">{{ sale.vehicle.brand }} {{ sale.vehicle.model_name }}</div></div>
+<div class="kpi-card"><div class="kpi-label">{% trans "Sale Total" %}</div><div class="kpi-value currency" style="font-size:1.1rem;">AFN {{ sale.total_amount|floatformat:0|intcomma }}</div></div>
+<div class="kpi-card"><div class="kpi-label">{% trans "Balance Due" %}</div><div class="kpi-value currency {% if balance_due > 0 %}text-warning{% else %}text-success{% endif %}" style="font-size:1.1rem;">AFN {{ balance_due|floatformat:0|intcomma }}</div></div>
+</div>
+{% if not installments and perms.installments.add_installment %}
+<div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-calendar-plus"></i> {% trans "Generate Schedule" %}</div></div><div class="card-body">
+<form method="post" action="{% url 'installments:generate' sale.pk %}" class="flex gap-3 items-center flex-wrap">{% csrf_token %}
+<div class="form-group mb-0"><label class="form-label">{{ generate_form.num_installments.label }}</label>{{ generate_form.num_installments }}</div>
+<div class="form-group mb-0"><label class="form-label">{{ generate_form.start_date.label }}</label>{{ generate_form.start_date }}</div>
+<div style="align-self:flex-end;"><button type="submit" class="btn btn-primary"><i class="bi bi-calendar-range"></i> {% trans "Generate" %}</button></div>
+</form></div></div>{% endif %}
+<div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-table"></i> {% trans "Payment Schedule" %}</div></div>
+<div class="table-wrapper"><table class="data-table">
+<thead><tr><th>#</th><th>{% trans "Due Date" %}</th><th>{% trans "Amount Due" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Remaining" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+<tbody>{% for inst in installments %}
+<tr id="row{{ inst.pk }}">
+<td>{{ inst.installment_number }}</td><td>{{ inst.due_date }}</td>
+<td class="currency">AFN {{ inst.amount_due|floatformat:0|intcomma }}</td>
+<td class="currency">AFN {{ inst.amount_paid|floatformat:0|intcomma }}</td>
+<td class="currency {% if inst.remaining > 0 %}text-warning{% else %}text-success{% endif %}">AFN {{ inst.remaining|floatformat:0|intcomma }}</td>
+<td>{% if inst.status == "paid" %}<span class="badge badge-success">{{ inst.get_status_display }}</span>
+{% elif inst.status == "overdue" %}<span class="badge badge-danger">{{ inst.get_status_display }}</span>
+{% elif inst.status == "partial" %}<span class="badge badge-warning">{{ inst.get_status_display }}</span>
+{% else %}<span class="badge badge-neutral">{{ inst.get_status_display }}</span>{% endif %}</td>
+<td>{% if inst.status != "paid" and perms.installments.change_installment %}
+<button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('pay{{ inst.pk }}').style.display=document.getElementById('pay{{ inst.pk }}').style.display?'':'table-row'"><i class="bi bi-cash-coin"></i> {% trans "Pay" %}</button>{% endif %}</td>
+</tr>
+{% if inst.status != "paid" and perms.installments.change_installment %}
+<tr id="pay{{ inst.pk }}" style="display:none;background:var(--surface-2);">
+<td colspan="7"><form method="post" action="{% url 'installments:pay' inst.pk %}" class="flex gap-2 p-2 flex-wrap items-center">{% csrf_token %}
+{{ payment_form.amount }}{{ payment_form.reference }}
+<button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i> {% trans "Record Payment" %}</button>
+</form></td></tr>{% endif %}
+{% empty %}<tr><td colspan="7"><div class="empty-state" style="padding:1.5rem;"><p>{% trans "No schedule generated yet." %}</p></div></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

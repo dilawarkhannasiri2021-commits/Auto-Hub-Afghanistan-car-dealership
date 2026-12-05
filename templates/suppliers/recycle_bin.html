@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% trans "Recycle Bin" %}{% endblock %}
+{% block content %}<div class="page-header"><div class="page-title"><i class="bi bi-trash3"></i> {% trans "Supplier Recycle Bin" %}</div></div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Company" %}</th><th>{% trans "Deleted" %}</th><th></th></tr></thead>
+<tbody>{% for s in suppliers %}<tr>
+<td class="fw-600">{{ s.company_name }}</td><td class="text-muted text-sm">{{ s.deleted_at|timesince }} {% trans "ago" %}</td>
+<td><form method="post" action="{% url 'suppliers:restore' s.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Restore" %}</button></form></td>
+</tr>{% empty %}<tr><td colspan="3"><div class="empty-state" style="padding:1.5rem;"><p>{% trans "Empty." %}</p></div></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

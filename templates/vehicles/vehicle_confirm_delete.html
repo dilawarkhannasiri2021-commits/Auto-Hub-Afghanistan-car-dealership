@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% trans "Confirm Delete" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% trans "Move to Recycle Bin" %}</div></div>
+<div class="card" style="max-width:480px;"><div class="card-body">
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill"></i> {% blocktrans with stock=object.stock_number %}Move vehicle {{ stock }} to the recycle bin? It can be restored later.{% endblocktrans %}</div>
+<form method="post" class="flex gap-2 mt-3">{% csrf_token %}
+<button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> {% trans "Move to Bin" %}</button>
+<a href="{% url 'vehicles:detail' object.pk %}" class="btn btn-outline">{% trans "Cancel" %}</a>
+</form></div></div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% trans "Confirm Delete" %}{% endblock %}
+{% block content %}<div class="page-header"><div class="page-title">{% trans "Confirm Delete" %}</div></div>
+<div class="card" style="max-width:440px;"><div class="card-body">
+<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> {% blocktrans with title=object.title %}Permanently delete expense "{{ title }}"? This cannot be undone.{% endblocktrans %}</div>
+<form method="post" class="flex gap-2 mt-3">{% csrf_token %}<button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> {% trans "Delete" %}</button><a href="{% url 'expenses:list' %}" class="btn btn-outline">{% trans "Cancel" %}</a></form>
+</div></div>{% endblock %}

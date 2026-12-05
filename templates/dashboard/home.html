@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% load i18n humanize %}
+{% block title %}{% trans "Dashboard" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">{% trans "Dashboard" %}</div>
+    <div class="page-subtitle">{{ today|date:"l, d F Y" }}</div>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'sales:pos' %}" class="btn btn-primary">
+      <i class="bi bi-cash-register"></i> {% trans "New Sale" %}
+    </a>
+    <a href="{% url 'vehicles:add' %}" class="btn btn-outline">
+      <i class="bi bi-plus-lg"></i> {% trans "Add Vehicle" %}
+    </a>
+  </div>
+</div>
+
+<!-- KPI Grid -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon blue"><i class="bi bi-car-front-fill"></i></div>
+      <span class="kpi-trend flat">{% trans "Total" %}</span>
+    </div>
+    <div class="kpi-value">{{ stats.total_cars }}</div>
+    <div class="kpi-label">{% trans "Total Vehicles" %}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon green"><i class="bi bi-check-circle-fill"></i></div>
+      <span class="kpi-trend up">{% trans "In stock" %}</span>
+    </div>
+    <div class="kpi-value">{{ stats.available_cars }}</div>
+    <div class="kpi-label">{% trans "Available" %}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon yellow"><i class="bi bi-clock-fill"></i></div>
+      <span class="kpi-trend flat"></span>
+    </div>
+    <div class="kpi-value">{{ stats.reserved_cars }}</div>
+    <div class="kpi-label">{% trans "Reserved" %}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon slate"><i class="bi bi-tag-fill"></i></div>
+      <span class="kpi-trend flat"></span>
+    </div>
+    <div class="kpi-value">{{ stats.sold_cars }}</div>
+    <div class="kpi-label">{% trans "Sold" %}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon green"><i class="bi bi-currency-dollar"></i></div>
+      <span class="kpi-trend up"></span>
+    </div>
+    <div class="kpi-value currency" style="font-size:1.15rem;">AFN {{ sales_summary.today_total|floatformat:0|intcomma }}</div>
+    <div class="kpi-label">{% trans "Today's Sales" %}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon blue"><i class="bi bi-graph-up-arrow"></i></div>
+      <span class="kpi-trend up"></span>
+    </div>
+    <div class="kpi-value currency" style="font-size:1.15rem;">AFN {{ sales_summary.month_total|floatformat:0|intcomma }}</div>
+    <div class="kpi-label">{% trans "Monthly Revenue" %}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon green"><i class="bi bi-bar-chart-fill"></i></div>
+      <span class="kpi-trend up"></span>
+    </div>
+    <div class="kpi-value currency" style="font-size:1.15rem;">AFN {{ net_profit|floatformat:0|intcomma }}</div>
+    <div class="kpi-label">{% trans "Net Profit" %}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon red"><i class="bi bi-calendar-x-fill"></i></div>
+      {% if overdue_installments_count %}<span class="kpi-trend down">{{ overdue_installments_count }} {% trans "overdue" %}</span>{% endif %}
+    </div>
+    <div class="kpi-value currency" style="font-size:1.15rem;">AFN {{ pending_installments|floatformat:0|intcomma }}</div>
+    <div class="kpi-label">{% trans "Pending Installments" %}</div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:1rem; margin-bottom:1rem;">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">{% trans "Revenue & Expenses" %}</div>
+        <div class="card-subtitle">{% trans "Monthly overview" %}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container" style="height:220px;">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">{% trans "Inventory Status" %}</div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container" style="height:220px;">
+        <canvas id="inventoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tables row -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">{% trans "Recent Sales" %}</div>
+      <a href="{% url 'sales:list' %}" class="btn btn-ghost btn-sm">{% trans "View all" %} <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead><tr><th>{% trans "Invoice" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Amount" %}</th></tr></thead>
+        <tbody>
+          {% for sale in recent_sales %}
+          <tr>
+            <td><a href="{% url 'sales:detail' sale.pk %}" class="text-primary fw-600">{{ sale.invoice_number }}</a></td>
+            <td>{{ sale.customer.full_name }}</td>
+            <td class="currency">AFN {{ sale.total_amount|floatformat:0|intcomma }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3"><div class="empty-state" style="padding:1.5rem;">
+            <div class="empty-icon"><i class="bi bi-receipt"></i></div>
+            <p>{% trans "No sales yet." %}</p>
+          </div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">{% trans "Recent Customers" %}</div>
+      <a href="{% url 'customers:list' %}" class="btn btn-ghost btn-sm">{% trans "View all" %} <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Province" %}</th></tr></thead>
+        <tbody>
+          {% for customer in recent_customers %}
+          <tr>
+            <td><a href="{% url 'customers:detail' customer.pk %}" class="text-primary fw-600">{{ customer.full_name }}</a></td>
+            <td class="mono">{{ customer.phone }}</td>
+            <td>{{ customer.province|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3"><div class="empty-state" style="padding:1.5rem;">
+            <div class="empty-icon"><i class="bi bi-people"></i></div>
+            <p>{% trans "No customers yet." %}</p>
+          </div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+const gridColor = () => isDark() ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)';
+const textColor = () => isDark() ? '#94A3B8' : '#64748B';
+
+// Revenue chart
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ chart_labels|safe }},
+    datasets: [
+      { label: '{% trans "Revenue" %}', data: {{ chart_sales_data|safe }}, backgroundColor: 'rgba(37,99,235,.75)', borderRadius: 4 },
+      { label: '{% trans "Expenses" %}', data: {{ chart_purchases_data|safe }}, backgroundColor: 'rgba(239,68,68,.65)', borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: textColor(), font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: gridColor() }, ticks: { color: textColor(), font: { size: 11 } } },
+      y: { grid: { color: gridColor() }, ticks: { color: textColor(), font: { size: 11 },
+        callback: v => 'AFN ' + new Intl.NumberFormat('en-US',{notation:'compact'}).format(v) } },
+    }
+  }
+});
+
+// Inventory donut
+new Chart(document.getElementById('inventoryChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['{% trans "Available" %}','{% trans "Reserved" %}','{% trans "Sold" %}','{% trans "Service" %}'],
+    datasets: [{ data: [{{ stats.available_cars }},{{ stats.reserved_cars }},{{ stats.sold_cars }},{{ stats.in_service_cars }}],
+      backgroundColor: ['#22C55E','#F59E0B','#2563EB','#EF4444'],
+      borderWidth: 0, hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: { legend: { position: 'bottom', labels: { color: textColor(), font: { size: 11 }, padding: 12 } } }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Installments" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% trans "Installment Collections" %}</div></div>
+{% if overdue_count %}<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> {% blocktrans with count=overdue_count %}{{ count }} installment(s) are overdue.{% endblocktrans %}</div>{% endif %}
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+<form method="get" class="flex gap-2 flex-wrap">
+<input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="{% trans 'Search...' %}" style="max-width:240px;">
+<select name="status" class="form-select" style="width:auto;" onchange="this.form.submit()">
+<option value="">{% trans "All statuses" %}</option>{% for val,label in status_choices %}<option value="{{ val }}" {% if val == current_status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select><button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i></button>
+</form></div></div>
+<div class="kpi-card mb-4" style="display:inline-flex;gap:1rem;align-items:center;padding:1rem 1.5rem;">
+<div class="kpi-icon yellow"><i class="bi bi-calendar-x"></i></div>
+<div><div class="kpi-value currency" style="font-size:1.2rem;">AFN {{ total_pending|floatformat:0|intcomma }}</div><div class="kpi-label">{% trans "Total Pending" %}</div></div></div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Invoice" %}</th><th>{% trans "Customer" %}</th><th>{% trans "#" %}</th><th>{% trans "Due Date" %}</th><th>{% trans "Amount Due" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+<tbody>{% for inst in installments %}<tr>
+<td class="mono"><a href="{% url 'installments:sale_schedule' inst.sale.pk %}">{{ inst.sale.invoice_number }}</a></td>
+<td>{{ inst.sale.customer.full_name }}</td><td>{{ inst.installment_number }}</td><td>{{ inst.due_date }}</td>
+<td class="currency">AFN {{ inst.amount_due|floatformat:0|intcomma }}</td>
+<td class="currency">AFN {{ inst.amount_paid|floatformat:0|intcomma }}</td>
+<td>{% if inst.status == "paid" %}<span class="badge badge-success">{{ inst.get_status_display }}</span>
+{% elif inst.status == "overdue" %}<span class="badge badge-danger">{{ inst.get_status_display }}</span>
+{% elif inst.status == "partial" %}<span class="badge badge-warning">{{ inst.get_status_display }}</span>
+{% else %}<span class="badge badge-neutral">{{ inst.get_status_display }}</span>{% endif %}</td>
+<td>{% if inst.status != "paid" and perms.installments.change_installment %}<a href="{% url 'installments:sale_schedule' inst.sale.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-cash-coin"></i></a>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="8"><div class="empty-state"><div class="empty-icon"><i class="bi bi-calendar-check"></i></div><h4>{% trans "No installments found" %}</h4></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if is_paginated %}<div class="card-footer flex gap-1">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}<span class="page-link active">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}</div>{% endif %}
+</div>{% endblock %}

@@ -1,0 +1,31 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# Local database (each install gets its own)
+db.sqlite3
+db.sqlite3-journal
+
+# Collected static files (regenerated via collectstatic)
+/staticfiles/
+
+# User-uploaded media (vehicle photos, documents, profile pictures)
+/media/
+
+# Compiled translation catalogs (regenerate via compilemessages)
+*.mo
+
+# Environment / secrets
+.env
+*.env
+
+# Editor/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# PyInstaller build artifacts (once desktop packaging starts)
+/build/
+/dist/
+*.spec.bak

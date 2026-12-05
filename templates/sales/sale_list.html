@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Sales" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% trans "Sales History" %}</div>
+<div class="page-actions">{% if perms.sales.add_sale %}<a href="{% url 'sales:pos' %}" class="btn btn-primary"><i class="bi bi-cash-register"></i> {% trans "New Sale" %}</a>{% endif %}</div></div>
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+<form method="get" class="flex gap-2 flex-wrap">{{ search_form.q }}{{ search_form.status }}{{ search_form.payment_method }}
+<button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i></button></form></div></div>
+<div class="kpi-grid" style="grid-template-columns:repeat(1,1fr);max-width:280px;margin-bottom:1rem;">
+<div class="kpi-card"><div class="kpi-header"><div class="kpi-icon green"><i class="bi bi-currency-dollar"></i></div></div>
+<div class="kpi-value currency" style="font-size:1.2rem;">AFN {{ total_revenue|floatformat:0|intcomma }}</div><div class="kpi-label">{% trans "Total Revenue" %}</div></div>
+</div>
+<div class="card"><div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Invoice #" %}</th><th>{% trans "Vehicle" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Date" %}</th><th>{% trans "Method" %}</th><th>{% trans "Total" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+<tbody>{% for sale in sales %}<tr>
+<td class="mono fw-600"><a href="{% url 'sales:detail' sale.pk %}">{{ sale.invoice_number }}</a></td>
+<td>{{ sale.vehicle.year }} {{ sale.vehicle.brand }} {{ sale.vehicle.model_name }}</td>
+<td>{{ sale.customer.full_name }}</td><td>{{ sale.sale_date }}</td>
+<td><span class="badge badge-neutral">{{ sale.get_payment_method_display }}</span></td>
+<td class="currency fw-600">AFN {{ sale.total_amount|floatformat:0|intcomma }}</td>
+<td>{% if sale.status == 'completed' %}<span class="badge badge-success">{{ sale.get_status_display }}</span>
+{% elif sale.status == 'reservation' %}<span class="badge badge-warning">{{ sale.get_status_display }}</span>
+{% else %}<span class="badge badge-danger">{{ sale.get_status_display }}</span>{% endif %}</td>
+<td><a href="{% url 'sales:detail' sale.pk %}" class="btn btn-outline btn-icon btn-sm"><i class="bi bi-eye"></i></a></td>
+</tr>{% empty %}<tr><td colspan="8"><div class="empty-state"><div class="empty-icon"><i class="bi bi-receipt"></i></div><h4>{% trans "No sales yet" %}</h4></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if is_paginated %}<div class="card-footer flex gap-1">
+{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+<span class="page-link active">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>
+{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+</div>{% endif %}
+</div>{% endblock %}

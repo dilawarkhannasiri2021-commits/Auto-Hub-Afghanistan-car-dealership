@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% if object %}{% trans "Edit Customer" %}{% else %}{% trans "Add Customer" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% if object %}{% trans "Edit Customer" %}{% else %}{% trans "Add Customer" %}{% endif %}</div></div>
+{% if form.non_field_errors %}<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> {{ form.non_field_errors|first }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1rem;align-items:start;">
+<div>
+  <div class="card mb-4"><div class="card-header"><div class="card-title">{% trans "Identity" %}</div></div><div class="card-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="form-group"><label class="form-label">{% trans "Full Name" %} <span class="required">*</span></label>{{ form.full_name }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Father's Name" %}</label>{{ form.father_name }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Tazkira Number" %}</label>{{ form.tazkira_number }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Passport Number" %}</label>{{ form.passport_number }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Occupation" %}</label>{{ form.occupation }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Photo" %}</label>{{ form.photo }}</div>
+    </div>
+  </div></div>
+  <div class="card mb-4"><div class="card-header"><div class="card-title">{% trans "Contact" %}</div></div><div class="card-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="form-group"><label class="form-label">{% trans "Phone" %} <span class="required">*</span></label>{{ form.phone }}</div>
+      <div class="form-group"><label class="form-label">{% trans "WhatsApp" %}</label>{{ form.whatsapp }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Email" %}</label>{{ form.email }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Province" %}</label>{{ form.province }}</div>
+      <div class="form-group"><label class="form-label">{% trans "District" %}</label>{{ form.district }}</div>
+      <div class="form-group"><label class="form-label">{% trans "Address" %}</label>{{ form.address }}</div>
+    </div>
+    <div class="form-group"><label class="form-label">{% trans "Notes" %}</label>{{ form.notes }}</div>
+  </div></div>
+</div>
+<div><div class="card" style="position:sticky;top:76px;"><div class="card-footer flex gap-2">
+  <button type="submit" class="btn btn-primary flex-1"><i class="bi bi-check-lg"></i> {% trans "Save Customer" %}</button>
+  <a href="{% url 'customers:list' %}" class="btn btn-outline">{% trans "Cancel" %}</a>
+</div></div></div>
+</div></form>{% endblock %}
+{% block extra_js %}<script>
+const prov=document.getElementById('id_province'),dist=document.getElementById('id_district');
+if(prov&&dist){prov.addEventListener('change',function(){fetch(`{% url 'customers:ajax_districts' %}?province=${this.value}`).then(r=>r.json()).then(d=>{dist.innerHTML='<option value="">---------</option>';d.districts.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name_en;dist.appendChild(o);});});});}
+</script>{% endblock %}

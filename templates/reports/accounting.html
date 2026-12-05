@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{% trans "Accounting" %}{% endblock %}
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+const isDark=()=>document.documentElement.getAttribute('data-theme')==='dark';
+const gc=()=>isDark()?'rgba(255,255,255,.08)':'rgba(0,0,0,.06)';
+const tc=()=>isDark()?'#94A3B8':'#64748B';
+new Chart(document.getElementById('monthChart'),{type:'line',data:{
+labels:{{ monthly_labels|safe }},
+datasets:[{label:'{% trans "Revenue (AFN)" %}',data:{{ monthly_revenue|safe }},borderColor:'#2563EB',backgroundColor:'rgba(37,99,235,.1)',fill:true,tension:.4},{label:'{% trans "Expenses (AFN)" %}',data:{{ monthly_expenses|safe }},borderColor:'#EF4444',backgroundColor:'rgba(239,68,68,.08)',fill:true,tension:.4}]},
+options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc(),font:{size:11}}}},scales:{x:{grid:{color:gc()},ticks:{color:tc()}},y:{grid:{color:gc()},ticks:{color:tc(),callback:v=>'AFN '+new Intl.NumberFormat('en-US',{notation:'compact'}).format(v)}}}}});
+});
+</script>{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title"><i class="bi bi-bar-chart-line-fill"></i> {% trans "Profit & Loss" %}</div>
+<div class="page-actions"><a href="{% url 'reports:export_profit_pdf' %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline"><i class="bi bi-file-pdf"></i> {% trans "Export PDF" %}</a></div></div>
+<div class="card mb-4"><div class="card-body" style="padding:.85rem 1.25rem;">
+<form method="get" class="flex gap-3 items-center flex-wrap">
+<div class="form-group mb-0"><label class="form-label">{% trans "From" %}</label><input type="date" name="from_date" value="{{ from_date }}" class="form-control"></div>
+<div class="form-group mb-0"><label class="form-label">{% trans "To" %}</label><input type="date" name="to_date" value="{{ to_date }}" class="form-control"></div>
+<div style="align-self:flex-end;"><button type="submit" class="btn btn-primary">{% trans "Apply" %}</button></div>
+</form></div></div>
+<div style="display:grid;grid-template-columns:400px 1fr;gap:1rem;">
+<div>
+<div class="card mb-4"><div class="card-header"><div class="card-title"><i class="bi bi-table"></i> {% trans "Income Statement" %}</div></div><div class="card-body">
+<div class="stat-row"><span class="stat-label">{% trans "Total Revenue" %}</span><span class="stat-value currency text-success fw-600">AFN {{ revenue|floatformat:0|intcomma }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Cost of Goods Sold" %}</span><span class="stat-value currency text-danger">AFN {{ cogs|floatformat:0|intcomma }}</span></div>
+<div class="stat-row fw-600"><span class="stat-label">{% trans "Gross Profit" %}</span><span class="stat-value currency">AFN {{ gross_profit|floatformat:0|intcomma }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Operating Expenses" %}</span><span class="stat-value currency text-danger">AFN {{ total_expenses|floatformat:0|intcomma }}</span></div>
+<hr class="divider">
+<div class="stat-row" style="font-size:1rem;font-weight:700;"><span class="stat-label">{% trans "NET PROFIT" %}</span>
+<span class="stat-value currency {% if net_profit >= 0 %}text-success{% else %}text-danger{% endif %}">AFN {{ net_profit|floatformat:0|intcomma }}</span></div>
+</div></div>
+<div class="card"><div class="card-header"><div class="card-title">{% trans "Expenses by Category" %}</div></div><div class="card-body">
+{% for row in expenses_by_category %}<div class="stat-row"><span class="stat-label">{{ row.category }}</span><span class="stat-value currency">AFN {{ row.total|floatformat:0|intcomma }}</span></div>{% empty %}<p class="text-muted text-sm">{% trans "No expenses." %}</p>{% endfor %}
+</div></div>
+</div>
+<div class="card"><div class="card-header"><div class="card-title">{% trans "Monthly Trend" %}</div></div><div class="card-body"><div class="chart-container" style="height:320px;"><canvas id="monthChart"></canvas></div></div></div>
+</div>{% endblock %}

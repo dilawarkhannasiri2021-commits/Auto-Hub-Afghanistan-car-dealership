@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n %}{% block title %}{% if object %}{% trans "Edit Purchase" %}{% else %}{% trans "Record Purchase" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">{% if object %}{% trans "Edit Purchase" %}{% else %}{% trans "Record Purchase" %}{% endif %}</div></div>
+<div class="card" style="max-width:640px;"><div class="card-body">
+<form method="post">{% csrf_token %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+<div class="form-group"><label class="form-label">{% trans "Vehicle" %} <span class="required">*</span></label>{{ form.vehicle }}</div>
+<div class="form-group"><label class="form-label">{% trans "Supplier" %}</label>{{ form.supplier }}</div>
+<div class="form-group"><label class="form-label">{% trans "Purchase Date" %}</label>{{ form.purchase_date }}</div>
+<div class="form-group"><label class="form-label">{% trans "Payment Method" %}</label>{{ form.payment_method }}</div>
+<div class="form-group"><label class="form-label">{% trans "Purchase Price (AFN)" %}</label>{{ form.purchase_price }}</div>
+<div class="form-group"><label class="form-label">{% trans "Extra Costs (AFN)" %}</label>{{ form.extra_costs }}</div>
+<div class="form-group" style="grid-column:1/-1;"><label class="form-label">{% trans "Notes" %}</label>{{ form.notes }}</div>
+</div>
+<div class="flex gap-2 mt-3"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {% trans "Save Purchase" %}</button><a href="{% url 'purchases:list' %}" class="btn btn-outline">{% trans "Cancel" %}</a></div>
+</form></div></div>{% endblock %}

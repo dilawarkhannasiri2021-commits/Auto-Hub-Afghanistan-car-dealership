@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n humanize %}{% block title %}{{ employee.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><div class="breadcrumb"><a href="{% url 'employees:list' %}">{% trans "Employees" %}</a><span class="breadcrumb-sep">/</span><span>{{ employee.full_name }}</span></div><div class="page-title">{{ employee.full_name }}</div></div>
+<div class="page-actions">{% if perms.employees.change_employee %}<a href="{% url 'employees:edit' employee.pk %}" class="btn btn-outline"><i class="bi bi-pencil"></i> {% trans "Edit" %}</a>{% endif %}</div></div>
+<div style="display:grid;grid-template-columns:360px 1fr;gap:1rem;">
+<div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-person-badge"></i> {% trans "Profile" %}</div></div><div class="card-body">
+{% if employee.photo %}<img src="{{ employee.photo.url }}" class="rounded-lg mb-3" style="width:80px;height:80px;object-fit:cover;">{% endif %}
+<div class="stat-row"><span class="stat-label">{% trans "Father" %}</span><span class="stat-value">{{ employee.father_name|default:"—" }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "National ID" %}</span><span class="stat-value mono">{{ employee.national_id|default:"—" }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Phone" %}</span><span class="stat-value mono">{{ employee.phone }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Email" %}</span><span class="stat-value">{{ employee.email|default:"—" }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Department" %}</span><span class="stat-value">{{ employee.department|default:"—" }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Position" %}</span><span class="stat-value">{{ employee.position|default:"—" }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Hire Date" %}</span><span class="stat-value">{{ employee.hire_date|default:"—" }}</span></div>
+<div class="stat-row fw-600"><span class="stat-label">{% trans "Monthly Salary" %}</span><span class="stat-value currency">AFN {{ employee.salary|floatformat:0|intcomma }}</span></div>
+<div class="stat-row"><span class="stat-label">{% trans "Status" %}</span>
+<span>{% if employee.employment_status == "active" %}<span class="badge badge-success">{{ employee.get_employment_status_display }}</span>{% else %}<span class="badge badge-neutral">{{ employee.get_employment_status_display }}</span>{% endif %}</span></div>
+</div></div>
+<div class="card"><div class="card-header"><div class="card-title"><i class="bi bi-calendar-week"></i> {% trans "Attendance" %}</div></div>
+{% if perms.employees.change_employee %}<div class="card-footer">
+<form method="post" action="{% url 'employees:add_attendance' employee.pk %}" class="flex gap-2 flex-wrap">{% csrf_token %}
+{{ attendance_form.date }}{{ attendance_form.status }}{{ attendance_form.notes }}
+<button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> {% trans "Record" %}</button></form></div>{% endif %}
+<div class="table-wrapper"><table class="data-table">
+<thead><tr><th>{% trans "Date" %}</th><th>{% trans "Status" %}</th><th>{% trans "Notes" %}</th></tr></thead>
+<tbody>{% for rec in recent_attendance %}<tr>
+<td>{{ rec.date }}</td>
+<td>{% if rec.status == "present" %}<span class="badge badge-success">{{ rec.get_status_display }}</span>
+{% elif rec.status == "absent" %}<span class="badge badge-danger">{{ rec.get_status_display }}</span>
+{% elif rec.status == "late" %}<span class="badge badge-warning">{{ rec.get_status_display }}</span>
+{% else %}<span class="badge badge-neutral">{{ rec.get_status_display }}</span>{% endif %}</td>
+<td class="text-muted text-sm">{{ rec.notes|default:"—" }}</td>
+</tr>{% empty %}<tr><td colspan="3"><div class="empty-state" style="padding:1.5rem;"><p>{% trans "No attendance records." %}</p></div></td></tr>{% endfor %}
+</tbody></table></div></div>
+</div>{% endblock %}
